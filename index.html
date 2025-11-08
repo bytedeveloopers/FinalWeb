@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Proyecto TypeScript</title>
+</head>
+<body>
+    <h1>Proyecto TypeScript - Gestión de Alumnos</h1>
+    <button onclick="ejecutar()">Ejecutar</button>
+    
+    <script>
+        // 1. Clase Alumno con 3 atributos
+        class Alumno {
+            constructor(nombre, edad, carrera) {
+                this.nombre = nombre;
+                this.edad = edad;
+                this.carrera = carrera;
+            }
+
+            getNombre() { return this.nombre; }
+            getEdad() { return this.edad; }
+            getCarrera() { return this.carrera; }
+            toString() { return `${this.nombre}, ${this.edad}, ${this.carrera}`; }
+        }
+
+        // 2. Métodos para crear y obtener alumno
+        class AlumnoService {
+            crearAlumno(nombre, edad, carrera) {
+                return new Alumno(nombre, edad, carrera);
+            }
+            obtenerAlumno(alumno) {
+                return alumno.toString();
+            }
+        }
+
+        // 3. Lista con 10 registros usando bucle
+        class ListaAlumnos {
+            constructor() {
+                this.alumnos = [];
+                this.service = new AlumnoService();
+                this.crear();
+            }
+
+            crear() {
+                const nombres = ['Ana', 'Carlos', 'Beatriz', 'David', 'Elena', 'Fernando', 'Gabriela', 'Hugo', 'Isabel', 'Javier'];
+                const carreras = ['Ingeniería', 'Medicina', 'Derecho', 'Psicología', 'Arquitectura'];
+
+                for (let i = 0; i < 10; i++) {
+                    const alumno = this.service.crearAlumno(
+                        nombres[i], 
+                        18 + Math.floor(Math.random() * 8), 
+                        carreras[i % 5]
+                    );
+                    this.alumnos.push(alumno);
+                }
+            }
+
+            getAlumnos() { return this.alumnos; }
+        }
+
+        // 4. Ordenamiento por nombre
+        class Ordenador {
+            ordenar(alumnos) {
+                return alumnos.sort((a, b) => a.getNombre().localeCompare(b.getNombre()));
+            }
+        }
+
+        // 5. Procesador principal
+        function ejecutar() {
+            console.clear();
+            
+            const lista = new ListaAlumnos();
+            const ordenador = new Ordenador();
+            
+            console.log("=== PROYECTO TYPESCRIPT ===\n");
+            
+            // Lista inicial
+            console.log("1. LISTA INICIAL:");
+            lista.getAlumnos().forEach((a, i) => console.log(`${i+1}. ${a.toString()}`));
+            
+            // Ordenados por nombre
+            console.log("\n2. ORDENADOS POR NOMBRE:");
+            const ordenados = ordenador.ordenar([...lista.getAlumnos()]);
+            ordenados.forEach((a, i) => console.log(`${i+1}. ${a.toString()}`));
+            
+            // Eliminar primero y último
+            console.log("\n3. ELIMINANDO PRIMERO Y ÚLTIMO...");
+            const copia = [...lista.getAlumnos()];
+            const primero = copia.shift();
+            const ultimo = copia.pop();
+            
+            console.log(`Eliminado: ${primero.toString()}`);
+            console.log(`Eliminado: ${ultimo.toString()}`);
+            
+            // Lista final
+            console.log("\n4. LISTA FINAL:");
+            copia.forEach((a, i) => console.log(`${i+1}. ${a.toString()}`));
+            
+            console.log(`\nRESUMEN: ${lista.getAlumnos().length} → ${copia.length} registros`);
+            
+            alert("¡Ejecutado! Abre la consola (F12) para ver resultados");
+        }
+    </script>
+</body>
+</html>

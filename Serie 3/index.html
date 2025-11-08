@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistema de Gestion de Inventario</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        .button:hover {
+            background-color: #45a049;
+        }
+        .button-secondary {
+            background-color: #2196F3;
+        }
+        .button-secondary:hover {
+            background-color: #1976D2;
+        }
+        .form-group {
+            margin: 10px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .stat-box {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 150px;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .actions-column {
+            white-space: nowrap;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            margin: 2px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema de Gestion de Inventario</h1>
+    </div>
+
+    <div class="container">
+        <h2>Agregar Producto</h2>
+        <form id="productoForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id">ID:</label>
+                    <input type="number" id="id" required min="1">
+                </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="precio">Precio (Q):</label>
+                    <input type="number" id="precio" required min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="cantidad">Cantidad:</label>
+                    <input type="number" id="cantidad" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoria (Opcional):</label>
+                    <input type="text" id="categoria">
+                </div>
+            </div>
+            <button type="submit" class="button">Agregar Producto</button>
+            <button type="button" class="button button-secondary" onclick="cargarDatosPrueba()">Cargar Datos de Prueba</button>
+        </form>
+    </div>
+
+    <div class="container">
+        <h2>Estado del Inventario</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="totalProductos">0</div>
+                <div>Total Productos</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="valorTotal">Q0.00</div>
+                <div>Valor Total</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Inventario Actual</h2>
+        <div id="tablaInventario">
+            <p style="text-align: center; color: #666;">Inventario vacio. Agregue productos usando el formulario.</p>
+        </div>
+    </div>
+
+    <script>
+        let inventarioGlobal = null;
+        
+        // Clase Inventario
+        class Inventario {
+            constructor() {
+                this.productos = [];
+            }
+
+            agregarProducto(producto) {
+                const existeProducto = this.productos.find(p => p.id === producto.id);
+                if (existeProducto) {
+                    return false;
+                }
+                
+                this.productos.push(producto);
+                return true;
+            }
+
+            eliminarProducto(id) {
+                const indice = this.productos.findIndex(p => p.id === id);
+                if (indice === -1) {
+                    return false;
+                }
+                
+                const productoEliminado = this.productos.splice(indice, 1)[0];
+                return true;
+            }
+
+            actualizarCantidad(id, nuevaCantidad) {
+                const producto = this.productos.find(p => p.id === id);
+                if (!producto) {
+                    return false;
+                }
+
+                producto.cantidad = nuevaCantidad;
+                return true;
+            }
+
+            obtenerProductos() {
+                return [...this.productos];
+            }
+
+            obtenerTotalProductos() {
+                return this.productos.length;
+            }
+
+            buscarProducto(id) {
+                return this.productos.find(p => p.id === id);
+            }
+        }
+
+        // Actualizar tabla del inventario
+        function actualizarTablaInventario() {
+            const productos = inventarioGlobal.obtenerProductos();
+            const container = document.getElementById('tablaInventario');
+            
+            if (productos.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Inventario vacio</p>';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Precio (Q)</th>
+                            <th>Cantidad</th>
+                            <th>Categoria</th>
+                            <th>Valor Total (Q)</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            productos.forEach(producto => {
+                const categoria = producto.categoria || 'Sin categoria';
+                const valorTotal = (producto.precio * producto.cantidad).toFixed(2);
+                
+                html += `
+                    <tr>
+                        <td>${producto.id}</td>
+                        <td>${producto.nombre}</td>
+                        <td>Q${producto.precio.toFixed(2)}</td>
+                        <td>
+                            <input type="number" value="${producto.cantidad}" 
+                                   onchange="actualizarCantidadProducto(${producto.id}, this.value)"
+                                   min="0" style="width: 80px;">
+                        </td>
+                        <td>${categoria}</td>
+                        <td>Q${valorTotal}</td>
+                        <td class="actions-column">
+                            <button class="button action-btn" onclick="eliminarProductoById(${producto.id})">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Actualizar estadisticas
+        function actualizarEstadisticas() {
+            const productos = inventarioGlobal.obtenerProductos();
+            const totalProductos = productos.length;
+            const valorTotal = productos.reduce((total, p) => total + (p.precio * p.cantidad), 0);
+
+            document.getElementById('totalProductos').textContent = totalProductos;
+            document.getElementById('valorTotal').textContent = `Q${valorTotal.toFixed(2)}`;
+        }
+
+        // Agregar producto desde formulario
+        function agregarProductoFormulario(event) {
+            event.preventDefault();
+            
+            const id = parseInt(document.getElementById('id').value);
+            const nombre = document.getElementById('nombre').value.trim();
+            const precio = parseFloat(document.getElementById('precio').value);
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            const categoria = document.getElementById('categoria').value.trim() || null;
+
+            if (!nombre) {
+                alert('El nombre del producto es requerido');
+                return;
+            }
+
+            const producto = { id, nombre, precio, cantidad };
+            if (categoria) {
+                producto.categoria = categoria;
+            }
+
+            if (inventarioGlobal.agregarProducto(producto)) {
+                // Limpiar formulario
+                document.getElementById('productoForm').reset();
+                actualizarTablaInventario();
+                actualizarEstadisticas();
+            } else {
+                alert('No se pudo agregar el producto. Verifique que el ID no exista.');
+            }
+        }
+
+        // Eliminar producto por ID
+        function eliminarProductoById(id) {
+            if (confirm('Esta seguro de eliminar este producto?')) {
+                if (inventarioGlobal.eliminarProducto(id)) {
+                    actualizarTablaInventario();
+                    actualizarEstadisticas();
+                }
+            }
+        }
+
+        // Actualizar cantidad de producto
+        function actualizarCantidadProducto(id, nuevaCantidad) {
+            const cantidad = parseInt(nuevaCantidad);
+            if (cantidad >= 0) {
+                inventarioGlobal.actualizarCantidad(id, cantidad);
+                actualizarEstadisticas();
+            }
+        }
+
+        // Cargar datos de prueba
+        function cargarDatosPrueba() {
+            const productos = [
+                { id: 1, nombre: "Laptop Dell", precio: 7500.00, cantidad: 5, categoria: "Electronicos" },
+                { id: 2, nombre: "Mouse Logitech", precio: 125.00, cantidad: 50, categoria: "Accesorios" },
+                { id: 3, nombre: "Teclado Mecanico", precio: 375.00, cantidad: 20, categoria: "Accesorios" },
+                { id: 4, nombre: "Monitor Samsung", precio: 1500.00, cantidad: 10, categoria: "Electronicos" },
+                { id: 5, nombre: "Auriculares Sony", precio: 400.00, cantidad: 30 }
+            ];
+
+            productos.forEach(producto => {
+                inventarioGlobal.agregarProducto(producto);
+            });
+
+            actualizarTablaInventario();
+            actualizarEstadisticas();
+        }
+
+        // Inicializar sistema
+        window.onload = function() {
+            inventarioGlobal = new Inventario();
+            
+            // Configurar eventos del formulario
+            document.getElementById('productoForm').addEventListener('submit', agregarProductoFormulario);
+        };
+    </script>
+</body>
+</html>
